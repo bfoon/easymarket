@@ -19,7 +19,7 @@ SITE_URL = 'https://easymarket.vip'
 # -----------------------------------------------------------------------------
 # Core security / env
 # -----------------------------------------------------------------------------
-SECRET_KEY = config("SECRET_KEY", default="django-insecure-temp-key")
+SECRET_KEY = config("SECRET_KEY", default=__import__("secrets").token_urlsafe(50))
 DEBUG = config("DEBUG", default=True, cast=bool)
 
 ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="*", cast=Csv())
