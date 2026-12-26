@@ -9,6 +9,19 @@ https://docs.djangoproject.com/en/5.2/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
+# The passwords and keys of this project are in .env, which never goes into Git (.env.example lists their names).
+import os
+import pathlib
+for _dir in pathlib.Path(__file__).resolve().parents:
+    if (_dir / ".env").is_file():
+        for _line in (_dir / ".env").read_text(encoding="utf-8").splitlines():
+            _key, _is, _value = _line.partition("=")
+            if _is and not _key.strip().startswith("#"):
+                _value = _value.strip()
+                if _value[:1] in ("'", '"') and _value[-1:] == _value[:1] and len(_value) > 1:
+                    _value = _value[1:-1]
+                os.environ.setdefault(_key.strip().replace("export ", ""), _value)
+        break
 import os
 from pathlib import Path
 
@@ -20,7 +33,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-=8goozz#9*r621mccr6m45osd$)x=k9^w%ijb&k*gy%srw(90-')
+SECRET_KEY = os.environ.get('SECRET_KEY', __import__("secrets").token_urlsafe(50))
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = bool(int(os.environ.get('DEBUG', 1)))
@@ -170,7 +183,7 @@ EMAIL_HOST = 'smtp.gmail.com'  # Change to your SMTP server
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = 'equallify.info@gmail.com'  # Your email
-EMAIL_HOST_PASSWORD = 'ozlo bvfv cbcs bypx'  # Your email password or app password
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")  # Your email password or app password
 DEFAULT_FROM_EMAIL = 'EasyMarket <baboucarrfoon@gmail.com>'
 EMAIL_AUCTION_SETTINGS = {
     'OUTBID_NOTIFICATION': True,
@@ -179,8 +192,8 @@ EMAIL_AUCTION_SETTINGS = {
     'NEW_BID_NOTIFICATION_SELLER': True,
 }
 # WhatsApp
-TWILIO_ACCOUNT_SID = 'ACa0ca58dacb6f9255c9efb3eeaa17026c'
-TWILIO_AUTH_TOKEN = '5106264d473ae30e893d039250be41e3'
+TWILIO_ACCOUNT_SID = os.environ.get("TWILIO_ACCOUNT_SID", "")
+TWILIO_AUTH_TOKEN = os.environ.get("TWILIO_AUTH_TOKEN", "")
 TWILIO_WHATSAPP_NUMBER = 'whatsapp:+14155238886'
 
 LOGISTICS_EMAIL = 'baboucarrfoon@gmail.com'
