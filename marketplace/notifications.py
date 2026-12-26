@@ -1,3 +1,16 @@
+# The passwords and keys of this project are in .env, which never goes into Git (.env.example lists their names).
+import os
+import pathlib
+for _dir in pathlib.Path(__file__).resolve().parents:
+    if (_dir / ".env").is_file():
+        for _line in (_dir / ".env").read_text(encoding="utf-8").splitlines():
+            _key, _is, _value = _line.partition("=")
+            if _is and not _key.strip().startswith("#"):
+                _value = _value.strip()
+                if _value[:1] in ("'", '"') and _value[-1:] == _value[:1] and len(_value) > 1:
+                    _value = _value[1:-1]
+                os.environ.setdefault(_key.strip().replace("export ", ""), _value)
+        break
 from django.core.mail import send_mail
 import requests
 from django.conf import settings
@@ -13,7 +26,7 @@ def send_email(subject, message, recipient_list):
 def send_whatsapp(phone_number, message):
     try:
         requests.post(
-            'https://api.twilio.com/2010-04-01/Accounts/ACa0ca58dacb6f9255c9efb3eeaa17026c/Messages.json',
+            ('https://api.twilio.com/2010-04-01/Accounts/' + os.environ.get("TWILIO_ACCOUNT_SID", "") + '/Messages.json'),
             data={
                 'From': f'whatsapp:{settings.TWILIO_WHATSAPP_NUMBER}',
                 'To': f'whatsapp:{phone_number}',
